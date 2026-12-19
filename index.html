@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why is the cosmos mysterious?</title>
+<meta name="description" content="An explorable: spin a galaxy, stretch space and race light to find out why most of the universe is still a mystery.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="bg"></canvas>
+
+<header class="hero">
+  <p class="kicker">An explorable</p>
+  <h1>Why is the cosmos mysterious?</h1>
+  <p class="lead">We've landed robots on Mars and photographed black holes. Yet we can't say what <em>most</em> of the universe is made of. Play with four small universes and find out why.</p>
+  <a class="btn" href="#inventory">Start exploring ↓</a>
+</header>
+
+<main>
+
+<!-- 1. Inventory -->
+<section id="inventory">
+  <h2><span class="num">1</span> Take a guess</h2>
+  <p>Everything you have ever touched (stars, planets, people, phones) is made of atoms. Scientists call this <b>ordinary matter</b>.</p>
+  <p>How much of the universe do you think is ordinary matter? Drag the slider.</p>
+  <div class="card">
+    <div class="guess-row">
+      <input type="range" id="guess" min="1" max="100" value="60">
+      <span class="big" id="guessVal">60%</span>
+    </div>
+    <button class="btn" id="reveal">Reveal the answer</button>
+    <div id="answer" class="hidden">
+      <canvas id="pie" width="260" height="260"></canvas>
+      <ul class="legend">
+        <li><i style="background:#ffd166"></i><b>5%</b> ordinary matter: everything we can see</li>
+        <li><i style="background:#7b61ff"></i><b>27%</b> dark matter: invisible, but it pulls</li>
+        <li><i style="background:#2ec4b6"></i><b>68%</b> dark energy: pushes the universe apart</li>
+      </ul>
+      <p id="guessFeedback"></p>
+      <p>About 95% of the universe is stuff we have never seen directly. So how do we even know it's there? Let's find out.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Galaxy -->
+<section id="galaxy">
+  <h2><span class="num">2</span> Spin a galaxy</h2>
+  <p>Astronomers can measure how fast stars orbit the centre of a galaxy. The stars below move at the <b>real measured speeds</b>: the outer stars go about as fast as the inner ones.</p>
+  <p>The problem: the gravity of everything we can <em>see</em> isn't strong enough to hold stars moving that fast. Start with the dark matter slider at 0%, press <b>Spin</b>, and watch.</p>
+  <div class="card sim">
+    <canvas id="galaxyCanvas" width="560" height="560"></canvas>
+    <div class="side">
+      <label>Invisible extra mass (dark matter): <b id="dmVal">0%</b></label>
+      <input type="range" id="dm" min="0" max="150" value="0">
+      <div class="btns">
+        <button class="btn" id="spin">Spin</button>
+        <button class="btn ghost" id="resetGalaxy">Reset</button>
+      </div>
+      <canvas id="curve" width="300" height="200"></canvas>
+      <p class="small"><span class="dot y"></span>measured star speeds &nbsp; <span class="dot p"></span>speed your gravity can hold</p>
+      <p class="status" id="galaxyStatus">Press Spin.</p>
+    </div>
+  </div>
+  <p class="aside">Vera Rubin measured curves like this in the 1970s. To keep galaxies from flying apart, there has to be about <b>five times</b> more mass than we can see. It doesn't glow, reflect or block light. We still don't know what it is.</p>
+</section>
+
+<!-- 3. Expansion -->
+<section id="expansion">
+  <h2><span class="num">3</span> Stretch space</h2>
+  <p>In 1929 Edwin Hubble found that almost every galaxy is moving away from us, and the farther away a galaxy is, the faster it goes. Does that put us at the centre of the universe?</p>
+  <p>Press <b>Play</b>, then <b>click any galaxy</b> to stand on it. The arrows show how fast every other galaxy moves away from yours.</p>
+  <div class="card sim">
+    <canvas id="expCanvas" width="560" height="420"></canvas>
+    <div class="side">
+      <div class="btns">
+        <button class="btn" id="play">Play</button>
+        <button class="btn ghost" id="resetExp">Reset</button>
+      </div>
+      <label class="check"><input type="checkbox" id="de" checked> Dark energy on</label>
+      <canvas id="scale" width="300" height="180"></canvas>
+      <p class="small">Size of the universe over time. <span class="dot t"></span>with dark energy &nbsp; <span class="dot g"></span>without</p>
+      <p class="status" id="expStatus"></p>
+    </div>
+  </div>
+  <p class="aside">Galaxies aren't flying through space. Space itself is stretching, so every galaxy sees the others moving away and none of them is the centre. In 1998, astronomers expected the stretching to be slowing down. It's actually <b>speeding up</b>. Whatever is doing that is called <b>dark energy</b>, a name for something we don't understand.</p>
+</section>
+
+<!-- 4. Horizon -->
+<section id="horizon">
+  <h2><span class="num">4</span> Race the light</h2>
+  <p>Light is fast, but not infinitely fast. When you look at something far away, you see light that left it long ago. Light from galaxies too far away hasn't reached us yet, so we can't see them.</p>
+  <p>Drag the age of the universe. The ring shows how far light has had time to travel to you.</p>
+  <div class="card sim">
+    <canvas id="hzCanvas" width="560" height="420"></canvas>
+    <div class="side">
+      <label>Age of the universe: <b id="ageVal">13.8 billion years</b></label>
+      <input type="range" id="age" min="1" max="1000" value="138">
+      <label class="check"><input type="checkbox" id="xray"> Show what we can't see</label>
+      <div class="sky-wrap">
+        <p class="small">Your night sky:</p>
+        <div id="sky"></div>
+      </div>
+      <p class="status" id="hzStatus"></p>
+      <button class="btn ghost" id="forever">Try a universe that's infinitely old</button>
+    </div>
+  </div>
+  <p class="aside">This answers an old puzzle: <b>why is the night sky dark?</b> If the universe were infinitely old and endless, every line of sight would end on a star and the night sky would be as bright as the Sun. The sky is dark because the universe had a beginning. There is also a limit to how far we can see, so some of the universe may stay out of sight forever.</p>
+</section>
+
+<!-- 5. Open questions -->
+<section id="questions">
+  <h2><span class="num">5</span> So why is it mysterious?</h2>
+  <p>We can see only 5% of what's out there, we can't see past the horizon, and space is being pushed apart by something we can't explain. Click a card to see what scientists are still asking.</p>
+  <div class="cards">
+    <div class="flip"><div class="front">What is dark matter?</div><div class="back">Maybe a new particle that barely interacts with anything. Detectors deep underground have searched for decades and found nothing yet.</div></div>
+    <div class="flip"><div class="front">What is dark energy?</div><div class="back">Maybe it's energy that belongs to empty space itself. Our best theory predicts a value about 10<sup>120</sup> times too large. That may be the worst prediction in physics.</div></div>
+    <div class="flip"><div class="front">What happened before the Big Bang?</div><div class="back">Our physics stops working at the very beginning. "Before" might not even mean anything there.</div></div>
+    <div class="flip"><div class="front">What's beyond the horizon?</div><div class="back">Probably more of the same universe, maybe endlessly more. But that light will never reach us, so we may never know.</div></div>
+    <div class="flip"><div class="front">Why is there matter at all?</div><div class="back">The Big Bang should have made equal amounts of matter and antimatter, and they would have destroyed each other. Something tipped the balance, and we don't know what.</div></div>
+    <div class="flip"><div class="front">How will it all end?</div><div class="back">That depends on dark energy. If it stays constant, galaxies drift apart into the dark. If it changes, the ending could be very different.</div></div>
+  </div>
+  <p class="outro">The cosmos isn't mysterious because scientists are lazy. It's mysterious because we've measured it well enough to see what's missing. <b>Maybe you'll be the one who finds it.</b></p>
+</section>
+
+</main>
+
+<footer>
+  <p>Simulations are simplified for play (no relativity, toy units). Made for the <a href="https://explorables.hackclub.com">Hack Club Explorables</a> challenge.</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
