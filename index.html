@@ -5,23 +5,42 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Why is the cosmos mysterious?</title>
 <meta name="description" content="An explorable: spin a galaxy, stretch space and race light to find out why most of the universe is still a mystery.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <canvas id="bg"></canvas>
 
-<header class="hero">
-  <p class="kicker">An explorable</p>
-  <h1>Why is the cosmos mysterious?</h1>
-  <p class="lead">We've landed robots on Mars and photographed black holes. Yet we can't say what <em>most</em> of the universe is made of. Play with four small universes and find out why.</p>
-  <a class="btn" href="#inventory">Start exploring ↓</a>
+<header class="hero" id="hero">
+  <div class="hidden-layer" aria-hidden="true">
+    <span style="left:8%;top:18%">dark matter?</span>
+    <span style="left:72%;top:14%">27%</span>
+    <span style="left:82%;top:62%">dark energy?</span>
+    <span style="left:12%;top:70%">68%</span>
+    <span style="left:44%;top:84%">what came before?</span>
+    <span style="left:58%;top:30%">?</span>
+    <span style="left:26%;top:40%">?</span>
+    <span style="left:88%;top:86%">beyond the horizon</span>
+    <span style="left:4%;top:90%">we see only 5%</span>
+  </div>
+  <div class="shade"></div>
+  <div class="hero-content">
+    <p class="kicker"><span class="blink">●</span> signal received · an explorable</p>
+    <h1 class="glow-title" data-text="Why is the cosmos mysterious?">Why is the cosmos mysterious?</h1>
+    <p class="lead">We've landed robots on Mars and photographed black holes. Yet we can't say what <em>most</em> of the universe is made of.</p>
+    <p class="hint">Move your light around the dark. Some things are hiding.</p>
+    <a class="btn glow" href="#inventory">Enter the dark ↓</a>
+  </div>
 </header>
 
 <main>
 
 <!-- 1. Inventory -->
-<section id="inventory">
-  <h2><span class="num">1</span> Take a guess</h2>
+<section id="inventory" class="reveal">
+  <p class="file">mystery file I</p>
+  <h2 class="scramble">Take a guess</h2>
   <p>Everything you have ever touched (stars, planets, people, phones) is made of atoms. Scientists call this <b>ordinary matter</b>.</p>
   <p>How much of the universe do you think is ordinary matter? Drag the slider.</p>
   <div class="card">
@@ -44,8 +63,9 @@
 </section>
 
 <!-- 2. Galaxy -->
-<section id="galaxy">
-  <h2><span class="num">2</span> Spin a galaxy</h2>
+<section id="galaxy" class="reveal">
+  <p class="file">mystery file II</p>
+  <h2 class="scramble">Spin a galaxy</h2>
   <p>Astronomers can measure how fast stars orbit the centre of a galaxy. The stars below move at the <b>real measured speeds</b>: the outer stars go about as fast as the inner ones.</p>
   <p>The problem: the gravity of everything we can <em>see</em> isn't strong enough to hold stars moving that fast. Start with the dark matter slider at 0%, press <b>Spin</b>, and watch.</p>
   <div class="card sim">
@@ -66,8 +86,9 @@
 </section>
 
 <!-- 3. Expansion -->
-<section id="expansion">
-  <h2><span class="num">3</span> Stretch space</h2>
+<section id="expansion" class="reveal">
+  <p class="file">mystery file III</p>
+  <h2 class="scramble">Stretch space</h2>
   <p>In 1929 Edwin Hubble found that almost every galaxy is moving away from us, and the farther away a galaxy is, the faster it goes. Does that put us at the centre of the universe?</p>
   <p>Press <b>Play</b>, then <b>click any galaxy</b> to stand on it. The arrows show how fast every other galaxy moves away from yours.</p>
   <div class="card sim">
@@ -87,8 +108,9 @@
 </section>
 
 <!-- 4. Horizon -->
-<section id="horizon">
-  <h2><span class="num">4</span> Race the light</h2>
+<section id="horizon" class="reveal">
+  <p class="file">mystery file IV</p>
+  <h2 class="scramble">Race the light</h2>
   <p>Light is fast, but not infinitely fast. When you look at something far away, you see light that left it long ago. Light from galaxies too far away hasn't reached us yet, so we can't see them.</p>
   <p>Drag the age of the universe. The ring shows how far light has had time to travel to you.</p>
   <div class="card sim">
@@ -109,8 +131,9 @@
 </section>
 
 <!-- 5. Open questions -->
-<section id="questions">
-  <h2><span class="num">5</span> So why is it mysterious?</h2>
+<section id="questions" class="reveal">
+  <p class="file">mystery file V</p>
+  <h2 class="scramble">So why is it mysterious?</h2>
   <p>We can see only 5% of what's out there, we can't see past the horizon, and space is being pushed apart by something we can't explain. Click a card to see what scientists are still asking.</p>
   <div class="cards">
     <div class="flip"><div class="front">What is dark matter?</div><div class="back">Maybe a new particle that barely interacts with anything. Detectors deep underground have searched for decades and found nothing yet.</div></div>
@@ -121,6 +144,7 @@
     <div class="flip"><div class="front">How will it all end?</div><div class="back">That depends on dark energy. If it stays constant, galaxies drift apart into the dark. If it changes, the ending could be very different.</div></div>
   </div>
   <p class="outro">The cosmos isn't mysterious because scientists are lazy. It's mysterious because we've measured it well enough to see what's missing. <b>Maybe you'll be the one who finds it.</b></p>
+  <p class="final">Case status: <span class="redact" tabindex="0">unsolved</span></p>
 </section>
 
 </main>

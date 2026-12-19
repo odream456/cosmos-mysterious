@@ -4,27 +4,95 @@
 const $ = (id) => document.getElementById(id);
 const rand = (a, b) => a + Math.random() * (b - a);
 
-/* ---------- Starfield background ---------- */
+/* ---------- Deep-space background: nebula, parallax stars, shooting stars ---------- */
 (() => {
   const c = $("bg"), ctx = c.getContext("2d");
-  let stars = [];
+  let layers = [], nebulae = [], shooters = [], W = 0, H = 0;
+  const DPR = Math.min(2, devicePixelRatio || 1);
   function resize() {
-    c.width = innerWidth; c.height = innerHeight;
-    stars = Array.from({ length: 220 }, () => ({
-      x: Math.random() * c.width, y: Math.random() * c.height,
-      r: Math.random() * 1.3, p: Math.random() * 6.28,
-    }));
+    W = innerWidth; H = innerHeight;
+    c.width = W * DPR; c.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    layers = [0.05, 0.15, 0.3].map((depth, i) => Array.from({ length: [260, 120, 50][i] }, () => ({
+      x: Math.random() * W, y: Math.random() * H * 3, r: [0.5, 0.9, 1.5][i] * (0.6 + Math.random() * 0.6),
+      p: Math.random() * 6.28, depth, tint: Math.random() < 0.15 ? (Math.random() < 0.5 ? "#bcd7ff" : "#ffd9b0") : "#fff",
+    })));
+    nebulae = [
+      { x: 0.2, y: 0.25, r: 0.55, c: "139,108,255", s: 0.00007 },
+      { x: 0.85, y: 0.6, r: 0.5, c: "62,230,212", s: 0.00005 },
+      { x: 0.5, y: 1.1, r: 0.6, c: "255,107,154", s: 0.00006 },
+    ];
   }
   function draw(t) {
-    ctx.clearRect(0, 0, c.width, c.height);
-    for (const s of stars) {
-      ctx.globalAlpha = 0.35 + 0.35 * Math.sin(t / 900 + s.p);
-      ctx.fillStyle = "#fff";
-      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.28); ctx.fill();
+    ctx.clearRect(0, 0, W, H);
+    const sy = scrollY;
+    ctx.globalCompositeOperation = "lighter";
+    for (const n of nebulae) {
+      const x = (n.x + Math.sin(t * n.s) * 0.06) * W, y = (n.y + Math.cos(t * n.s * 1.3) * 0.05) * H - sy * 0.03;
+      const R = n.r * Math.max(W, H);
+      const g = ctx.createRadialGradient(x, y, 0, x, y, R);
+      g.addColorStop(0, `rgba(${n.c},0.10)`); g.addColorStop(0.5, `rgba(${n.c},0.035)`); g.addColorStop(1, `rgba(${n.c},0)`);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    }
+    ctx.globalCompositeOperation = "source-over";
+    for (const layer of layers) for (const s of layer) {
+      const y = ((s.y - sy * s.depth) % (H * 3) + H * 3) % (H * 3);
+      if (y > H) continue;
+      ctx.globalAlpha = 0.3 + 0.5 * (0.5 + 0.5 * Math.sin(t / 700 + s.p));
+      ctx.fillStyle = s.tint;
+      ctx.beginPath(); ctx.arc(s.x, y, s.r, 0, 6.28); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    if (Math.random() < 0.004) shooters.push({ x: Math.random() * W, y: Math.random() * H * 0.5, vx: 9 + Math.random() * 6, vy: 3 + Math.random() * 3, life: 1 });
+    shooters = shooters.filter((m) => m.life > 0);
+    for (const m of shooters) {
+      const g = ctx.createLinearGradient(m.x, m.y, m.x - m.vx * 10, m.y - m.vy * 10);
+      g.addColorStop(0, `rgba(255,255,255,${m.life})`); g.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.strokeStyle = g; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(m.x - m.vx * 10, m.y - m.vy * 10); ctx.stroke();
+      m.x += m.vx; m.y += m.vy; m.life -= 0.02;
     }
     requestAnimationFrame(draw);
   }
   addEventListener("resize", resize); resize(); requestAnimationFrame(draw);
+})();
+
+/* ---------- Hero flashlight: you can only see a little of the dark ---------- */
+(() => {
+  const hero = $("hero");
+  let moved = false;
+  function set(x, y) { hero.style.setProperty("--mx", x + "px"); hero.style.setProperty("--my", y + "px"); }
+  hero.addEventListener("pointermove", (e) => {
+    moved = true; const r = hero.getBoundingClientRect(); set(e.clientX - r.left, e.clientY - r.top);
+  });
+  (function wander(t) {
+    if (!moved) {
+      const r = hero.getBoundingClientRect();
+      set(r.width * (0.5 + 0.38 * Math.sin(t / 2300)), r.height * (0.5 + 0.32 * Math.sin(t / 1700 + 1)));
+    }
+    requestAnimationFrame(wander);
+  })(0);
+})();
+
+/* ---------- Sections fade out of the dark; headings decode ---------- */
+(() => {
+  const glyphs = "▓▒░█<>/\\?#*+=01ΛΣΩ∆";
+  function scramble(el) {
+    const final = el.textContent; let frame = 0;
+    const total = 28;
+    (function tick() {
+      const done = Math.floor((frame / total) * final.length);
+      el.textContent = final.split("").map((ch, i) => (i < done || ch === " " ? ch : glyphs[Math.floor(Math.random() * glyphs.length)])).join("");
+      if (++frame <= total) setTimeout(tick, 35); else el.textContent = final;
+    })();
+  }
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add("in");
+    const h = e.target.querySelector(".scramble");
+    if (h && !h.dataset.done) { h.dataset.done = 1; scramble(h); }
+    io.unobserve(e.target);
+  }), { threshold: 0.12 });
+  document.querySelectorAll(".reveal").forEach((s) => io.observe(s));
 })();
 
 /* ---------- Only run animation when section is visible ---------- */
