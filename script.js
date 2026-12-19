@@ -1,62 +1,34 @@
-// Why is the cosmos mysterious? — an explorable
-// All simulations use toy units and are simplified for play.
+// Why is the cosmos mysterious?
+// by Ozodbek, for Hack Club Explorables
+// the physics is simplified (fake units, no relativity) so it stays playable
 
 const $ = (id) => document.getElementById(id);
 const rand = (a, b) => a + Math.random() * (b - a);
 
-/* ---------- Deep-space background: nebula, parallax stars, shooting stars ---------- */
+// background stars, just slowly twinkling
 (() => {
   const c = $("bg"), ctx = c.getContext("2d");
-  let layers = [], nebulae = [], shooters = [], W = 0, H = 0;
-  const DPR = Math.min(2, devicePixelRatio || 1);
+  let stars = [];
   function resize() {
-    W = innerWidth; H = innerHeight;
-    c.width = W * DPR; c.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    layers = [0.05, 0.15, 0.3].map((depth, i) => Array.from({ length: [260, 120, 50][i] }, () => ({
-      x: Math.random() * W, y: Math.random() * H * 3, r: [0.5, 0.9, 1.5][i] * (0.6 + Math.random() * 0.6),
-      p: Math.random() * 6.28, depth, tint: Math.random() < 0.15 ? (Math.random() < 0.5 ? "#bcd7ff" : "#ffd9b0") : "#fff",
-    })));
-    nebulae = [
-      { x: 0.2, y: 0.25, r: 0.55, c: "139,108,255", s: 0.00007 },
-      { x: 0.85, y: 0.6, r: 0.5, c: "62,230,212", s: 0.00005 },
-      { x: 0.5, y: 1.1, r: 0.6, c: "255,107,154", s: 0.00006 },
-    ];
+    c.width = innerWidth; c.height = innerHeight;
+    stars = Array.from({ length: 180 }, () => ({
+      x: Math.random() * c.width, y: Math.random() * c.height,
+      r: Math.random() * 1.1 + 0.2, p: Math.random() * 6.28,
+    }));
   }
   function draw(t) {
-    ctx.clearRect(0, 0, W, H);
-    const sy = scrollY;
-    ctx.globalCompositeOperation = "lighter";
-    for (const n of nebulae) {
-      const x = (n.x + Math.sin(t * n.s) * 0.06) * W, y = (n.y + Math.cos(t * n.s * 1.3) * 0.05) * H - sy * 0.03;
-      const R = n.r * Math.max(W, H);
-      const g = ctx.createRadialGradient(x, y, 0, x, y, R);
-      g.addColorStop(0, `rgba(${n.c},0.10)`); g.addColorStop(0.5, `rgba(${n.c},0.035)`); g.addColorStop(1, `rgba(${n.c},0)`);
-      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    }
-    ctx.globalCompositeOperation = "source-over";
-    for (const layer of layers) for (const s of layer) {
-      const y = ((s.y - sy * s.depth) % (H * 3) + H * 3) % (H * 3);
-      if (y > H) continue;
-      ctx.globalAlpha = 0.3 + 0.5 * (0.5 + 0.5 * Math.sin(t / 700 + s.p));
-      ctx.fillStyle = s.tint;
-      ctx.beginPath(); ctx.arc(s.x, y, s.r, 0, 6.28); ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-    if (Math.random() < 0.004) shooters.push({ x: Math.random() * W, y: Math.random() * H * 0.5, vx: 9 + Math.random() * 6, vy: 3 + Math.random() * 3, life: 1 });
-    shooters = shooters.filter((m) => m.life > 0);
-    for (const m of shooters) {
-      const g = ctx.createLinearGradient(m.x, m.y, m.x - m.vx * 10, m.y - m.vy * 10);
-      g.addColorStop(0, `rgba(255,255,255,${m.life})`); g.addColorStop(1, "rgba(255,255,255,0)");
-      ctx.strokeStyle = g; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(m.x - m.vx * 10, m.y - m.vy * 10); ctx.stroke();
-      m.x += m.vx; m.y += m.vy; m.life -= 0.02;
+    ctx.clearRect(0, 0, c.width, c.height);
+    ctx.fillStyle = "#e9e3d3";
+    for (const s of stars) {
+      ctx.globalAlpha = 0.25 + 0.3 * Math.sin(t / 1200 + s.p);
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.28); ctx.fill();
     }
     requestAnimationFrame(draw);
   }
   addEventListener("resize", resize); resize(); requestAnimationFrame(draw);
 })();
 
-/* ---------- Hero flashlight: you can only see a little of the dark ---------- */
+// flashlight on the title page. on phones (no mouse) it drifts by itself
 (() => {
   const hero = $("hero");
   let moved = false;
@@ -73,34 +45,12 @@ const rand = (a, b) => a + Math.random() * (b - a);
   })(0);
 })();
 
-/* ---------- Sections fade out of the dark; headings decode ---------- */
-(() => {
-  const glyphs = "▓▒░█<>/\\?#*+=01ΛΣΩ∆";
-  function scramble(el) {
-    const final = el.textContent; let frame = 0;
-    const total = 28;
-    (function tick() {
-      const done = Math.floor((frame / total) * final.length);
-      el.textContent = final.split("").map((ch, i) => (i < done || ch === " " ? ch : glyphs[Math.floor(Math.random() * glyphs.length)])).join("");
-      if (++frame <= total) setTimeout(tick, 35); else el.textContent = final;
-    })();
-  }
-  const io = new IntersectionObserver((es) => es.forEach((e) => {
-    if (!e.isIntersecting) return;
-    e.target.classList.add("in");
-    const h = e.target.querySelector(".scramble");
-    if (h && !h.dataset.done) { h.dataset.done = 1; scramble(h); }
-    io.unobserve(e.target);
-  }), { threshold: 0.12 });
-  document.querySelectorAll(".reveal").forEach((s) => io.observe(s));
-})();
-
-/* ---------- Only run animation when section is visible ---------- */
+// only animate a sim while you can see it
 function whenVisible(el, cb) {
   new IntersectionObserver((es) => es.forEach((e) => cb(e.isIntersecting)), { threshold: 0.05 }).observe(el);
 }
 
-/* ---------- 1. Inventory ---------- */
+// 1. Inventory
 (() => {
   const g = $("guess");
   g.oninput = () => ($("guessVal").textContent = g.value + "%");
@@ -108,13 +58,13 @@ function whenVisible(el, cb) {
     $("answer").classList.remove("hidden");
     const v = +g.value;
     $("guessFeedback").innerHTML =
-      v <= 8 ? `You guessed <b>${v}%</b>. Very close, nice!`
-      : `You guessed <b>${v}%</b>. The real answer is only <b>about 5%</b>. Most people guess far too high.`;
+      v <= 8 ? `You said <b>${v}%</b>. Wow, that's really close!`
+      : `You said <b>${v}%</b>. It's actually only <b>about 5%</b>. Don't worry, almost everyone guesses way higher.`;
     animatePie();
   };
   function animatePie() {
     const ctx = $("pie").getContext("2d");
-    const parts = [[0.05, "#ffd166"], [0.27, "#7b61ff"], [0.68, "#2ec4b6"]];
+    const parts = [[0.05, "#f2a541"], [0.27, "#9db4c0"], [0.68, "#e07a5f"]];
     let t = 0;
     (function frame() {
       t = Math.min(1, t + 0.025);
@@ -126,18 +76,18 @@ function whenVisible(el, cb) {
         ctx.beginPath(); ctx.moveTo(130, 130); ctx.arc(130, 130, 120, a, a + da); ctx.fill();
         a += da;
       }
-      ctx.fillStyle = "#10142a";
+      ctx.fillStyle = "#0f1218";
       ctx.beginPath(); ctx.arc(130, 130, 60, 0, 6.28); ctx.fill();
-      ctx.fillStyle = "#ffd166"; ctx.font = "bold 28px system-ui"; ctx.textAlign = "center";
+      ctx.fillStyle = "#f2a541"; ctx.font = "bold 42px Caveat, cursive"; ctx.textAlign = "center";
       ctx.fillText("5%", 130, 128);
-      ctx.fillStyle = "#9aa0c3"; ctx.font = "13px system-ui";
+      ctx.fillStyle = "#8a8577"; ctx.font = "20px Caveat, cursive";
       ctx.fillText("we can see", 130, 148);
       if (t < 1) requestAnimationFrame(frame);
     })();
   }
 })();
 
-/* ---------- 2. Galaxy rotation ---------- */
+// 2. Galaxy rotation
 (() => {
   const cv = $("galaxyCanvas"), ctx = cv.getContext("2d");
   const curve = $("curve"), cctx = curve.getContext("2d");
@@ -186,13 +136,13 @@ function whenVisible(el, cb) {
   }
 
   function draw() {
-    ctx.fillStyle = "rgba(4,5,12,0.35)";
+    ctx.fillStyle = "rgba(6,7,10,0.35)";
     ctx.fillRect(0, 0, W, H);
     // dark matter halo glow (shown faintly, it's invisible in reality!)
     if (dm > 0) {
       const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, RMAX * 1.1);
-      g.addColorStop(0, `rgba(123,97,255,${0.08 * dm})`);
-      g.addColorStop(1, "rgba(123,97,255,0)");
+      g.addColorStop(0, `rgba(157,180,192,${0.08 * dm})`);
+      g.addColorStop(1, "rgba(157,180,192,0)");
       ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     }
     const core = ctx.createRadialGradient(cx, cy, 0, cx, cy, 45);
@@ -210,18 +160,18 @@ function whenVisible(el, cb) {
     const X = (r) => pad + (r / RMAX) * (w - pad - 8);
     const Y = (v) => h - pad - (v / 100) * (h - pad - 10);
     cctx.clearRect(0, 0, w, h);
-    cctx.strokeStyle = "#262c52"; cctx.beginPath();
+    cctx.strokeStyle = "#34373f"; cctx.beginPath();
     cctx.moveTo(pad, 6); cctx.lineTo(pad, h - pad); cctx.lineTo(w - 4, h - pad); cctx.stroke();
-    cctx.fillStyle = "#9aa0c3"; cctx.font = "11px system-ui";
-    cctx.fillText("distance from centre →", pad + 60, h - 8);
+    cctx.fillStyle = "#8a8577"; cctx.font = "16px Caveat, cursive";
+    cctx.fillText("distance from the middle →", pad + 60, h - 8);
     cctx.save(); cctx.translate(11, h / 2 + 30); cctx.rotate(-Math.PI / 2); cctx.fillText("orbit speed →", 0, 0); cctx.restore();
     // measured points
-    cctx.fillStyle = "#ffd166";
+    cctx.fillStyle = "#f2a541";
     for (let r = 15; r <= RMAX; r += 15) {
       cctx.beginPath(); cctx.arc(X(r), Y(vObs(r) + Math.sin(r) * 2), 3, 0, 6.28); cctx.fill();
     }
     // speed the current mass can hold
-    cctx.strokeStyle = "#ff6b9a"; cctx.lineWidth = 2.5; cctx.beginPath();
+    cctx.strokeStyle = "#e07a5f"; cctx.lineWidth = 2.5; cctx.beginPath();
     for (let r = 2; r <= RMAX; r += 2) {
       const v = Math.sqrt(mass(r) / r);
       r === 2 ? cctx.moveTo(X(r), Y(v)) : cctx.lineTo(X(r), Y(v));
@@ -234,11 +184,11 @@ function whenVisible(el, cb) {
     const pct = Math.round((escaped / stars.length) * 100);
     const ratio = (1 + (dm * haloMass(RMAX)) / visMass(RMAX)).toFixed(1);
     let msg;
-    if (simTime < 3.5 && pct <= 10) msg = "Spinning… watch the outer stars.";
-    else if (pct > 10) msg = `${pct}% of the stars have flown away!` + (dm < 0.2 ? " The matter we can see can't hold them. Add some invisible mass." : " Still not enough mass. Add more.");
-    else if (dm > 1.25) msg = "Too much mass: the stars are pulled inward and fall toward the centre. Try a bit less.";
-    else if (dm >= 0.85 && pct <= 3) msg = `Stable! It took about ${ratio}× the mass we can see. Most of this galaxy is invisible.`;
-    else msg = `${pct}% escaped so far. Almost, but the edge is still coming apart.`;
+    if (simTime < 3.5 && pct <= 10) msg = "spinning... keep an eye on the edge";
+    else if (pct > 10) msg = `${pct}% of the stars flew away!` + (dm < 0.2 ? " The stuff we can see can't hold them. Try adding invisible mass." : " Still not enough. Add more.");
+    else if (dm > 1.25) msg = "Too much! Now the stars are falling in. Try a bit less.";
+    else if (dm >= 0.85 && pct <= 3) msg = `It holds! But you needed about ${ratio}x more mass than we can see. So most of this galaxy is invisible.`;
+    else msg = `${pct}% escaped. Close, but the edge is still falling apart.`;
     $("galaxyStatus").textContent = msg;
   }
 
@@ -269,7 +219,7 @@ function whenVisible(el, cb) {
   requestAnimationFrame(loop);
 })();
 
-/* ---------- 3. Expansion ---------- */
+// 3. Expansion
 (() => {
   const cv = $("expCanvas"), ctx = cv.getContext("2d");
   const sc = $("scale"), sctx = sc.getContext("2d");
@@ -302,10 +252,10 @@ function whenVisible(el, cb) {
   }
 
   function draw() {
-    ctx.fillStyle = "#04050c"; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#06070a"; ctx.fillRect(0, 0, W, H);
     // stretching grid = space itself
     const s = a(t) / a(T0) * 0.55;
-    ctx.strokeStyle = "rgba(46,196,182,0.12)";
+    ctx.strokeStyle = "rgba(242,165,65,0.12)";
     for (let k = -12; k <= 12; k++) {
       const gx = W / 2 + (k * 62 - 31 - home.x) * s, gy = H / 2 + (k * 62 - 31 - home.y) * s;
       ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
@@ -319,7 +269,7 @@ function whenVisible(el, cb) {
       if (g !== home) {
         const dx = p.x - W / 2, dy = p.y - H / 2;
         const k = Hub * 0.35;
-        ctx.strokeStyle = ctx.fillStyle = "rgba(255,107,154,0.85)"; ctx.lineWidth = 1.5;
+        ctx.strokeStyle = ctx.fillStyle = "rgba(224,122,95,0.85)"; ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + dx * k, p.y + dy * k); ctx.stroke();
         const ang = Math.atan2(dy, dx), ex = p.x + dx * k, ey = p.y + dy * k;
         if (Math.hypot(dx, dy) * k > 6) {
@@ -331,9 +281,9 @@ function whenVisible(el, cb) {
       }
       drawGalaxy(p.x, p.y, g, g === home ? 9 : 6);
     }
-    ctx.strokeStyle = "#ffd166"; ctx.lineWidth = 2;
+    ctx.strokeStyle = "#f2a541"; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(W / 2, H / 2, 16, 0, 6.28); ctx.stroke();
-    ctx.fillStyle = "#ffd166"; ctx.font = "13px system-ui"; ctx.textAlign = "center";
+    ctx.fillStyle = "#f2a541"; ctx.font = "20px Caveat, cursive"; ctx.textAlign = "center";
     ctx.fillText("you are here", W / 2, H / 2 - 22);
     ctx.lineWidth = 1;
     drawScale();
@@ -344,10 +294,10 @@ function whenVisible(el, cb) {
     const X = (tt) => pad + ((tt - T0) / (T1 - T0)) * (w - pad - 8);
     const Y = (v) => h - pad - (v / 4) * (h - pad - 8);
     sctx.clearRect(0, 0, w, h);
-    sctx.strokeStyle = "#262c52"; sctx.beginPath();
+    sctx.strokeStyle = "#34373f"; sctx.beginPath();
     sctx.moveTo(pad, 4); sctx.lineTo(pad, h - pad); sctx.lineTo(w - 4, h - pad); sctx.stroke();
-    sctx.fillStyle = "#9aa0c3"; sctx.font = "11px system-ui"; sctx.fillText("time →", w / 2, h - 6);
-    for (const [fn, col] of [[aMatter, "#888"], [aDE, "#2ec4b6"]]) {
+    sctx.fillStyle = "#8a8577"; sctx.font = "16px Caveat, cursive"; sctx.fillText("time →", w / 2, h - 6);
+    for (const [fn, col] of [[aMatter, "#888"], [aDE, "#e07a5f"]]) {
       sctx.strokeStyle = col; sctx.lineWidth = 2; sctx.beginPath();
       for (let tt = T0; tt <= T1; tt += 0.01) {
         const v = fn(tt) / fn(T0) * 0.8;
@@ -355,16 +305,16 @@ function whenVisible(el, cb) {
       }
       sctx.stroke();
     }
-    sctx.fillStyle = "#ffd166";
+    sctx.fillStyle = "#f2a541";
     sctx.beginPath(); sctx.arc(X(t), Y(a(t) / a(T0) * 0.8), 5, 0, 6.28); sctx.fill();
     sctx.lineWidth = 1;
   }
 
   function status() {
-    let m = playing || t > T0 ? "Every galaxy moves away from you, and farther ones move faster. " : "";
-    if (t > 1.0 && $("de").checked) m += "The arrows are getting longer: expansion is speeding up.";
-    else if (t > 1.0) m += "Without dark energy, gravity slows the expansion down.";
-    if (t > T0 + 0.1) m += " Now click a different galaxy.";
+    let m = playing || t > T0 ? "Everything moves away from you, and the far ones move faster. " : "";
+    if (t > 1.0 && $("de").checked) m += "The arrows keep getting longer. It's speeding up!";
+    else if (t > 1.0) m += "Without dark energy, gravity slows it down.";
+    if (t > T0 + 0.1) m += " Now click another galaxy.";
     $("expStatus").textContent = m;
   }
 
@@ -396,7 +346,7 @@ function whenVisible(el, cb) {
   requestAnimationFrame(loop);
 })();
 
-/* ---------- 4. Horizon & dark night sky ---------- */
+// 4. Horizon & dark night sky
 (() => {
   const cv = $("hzCanvas"), ctx = cv.getContext("2d");
   const W = cv.width, H = cv.height, cx = W / 2, cy = H / 2;
@@ -420,7 +370,7 @@ function whenVisible(el, cb) {
   }
 
   function draw() {
-    ctx.fillStyle = "#04050c"; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#06070a"; ctx.fillRect(0, 0, W, H);
     const R = forever ? 9999 : age * PX_PER_GYR;
     const xray = $("xray").checked;
     let seen = 0;
@@ -435,15 +385,15 @@ function whenVisible(el, cb) {
     ctx.globalAlpha = 1;
     if (!forever) {
       const grd = ctx.createRadialGradient(cx, cy, R * 0.9, cx, cy, R);
-      grd.addColorStop(0, "rgba(46,196,182,0)"); grd.addColorStop(1, "rgba(46,196,182,0.18)");
+      grd.addColorStop(0, "rgba(242,165,65,0)"); grd.addColorStop(1, "rgba(242,165,65,0.18)");
       ctx.fillStyle = grd; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.28); ctx.fill();
-      ctx.strokeStyle = "#2ec4b6"; ctx.lineWidth = 2; ctx.setLineDash([6, 6]);
+      ctx.strokeStyle = "#e07a5f"; ctx.lineWidth = 2; ctx.setLineDash([6, 6]);
       ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.28); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle = "#2ec4b6"; ctx.font = "13px system-ui"; ctx.textAlign = "center";
-      if (R < Math.max(W, H)) ctx.fillText("how far light has travelled", cx, cy - R - 8);
+      ctx.fillStyle = "#e07a5f"; ctx.font = "20px Caveat, cursive"; ctx.textAlign = "center";
+      if (R < Math.max(W, H)) ctx.fillText("how far light got so far", cx, cy - R - 8);
     }
-    ctx.fillStyle = "#ffd166"; ctx.beginPath(); ctx.arc(cx, cy, 5, 0, 6.28); ctx.fill();
-    ctx.font = "12px system-ui"; ctx.textAlign = "center"; ctx.fillText("you", cx, cy + 18);
+    ctx.fillStyle = "#f2a541"; ctx.beginPath(); ctx.arc(cx, cy, 5, 0, 6.28); ctx.fill();
+    ctx.font = "18px Caveat, cursive"; ctx.textAlign = "center"; ctx.fillText("you", cx, cy + 18);
     ctx.lineWidth = 1;
 
     // night sky: more stars appear as the horizon grows; infinite → fully bright
@@ -454,10 +404,10 @@ function whenVisible(el, cb) {
     sky.style.background = `rgb(${L},${Math.round(L * 0.95)},${Math.round(L * 0.8)})`;
 
     let m;
-    if (forever) m = "An infinitely old universe: every direction ends on a star, so the whole sky blazes like the Sun. That's not the sky we see!";
-    else if (age < 13.6) m = `You can see ${seen} galaxies. The rest are out there, but their light hasn't reached you yet.`;
-    else if (age < 14.2) m = `This is roughly today. You see ${seen} of ${gals.length} galaxies. The night sky is mostly dark.`;
-    else m = `In the future the ring grows. But dark energy speeds up the expansion, so the most distant galaxies are pulled away faster than their light can reach us.`;
+    if (forever) m = "In this universe every direction ends on a star, so the whole sky is as bright as the Sun. Pretty sure that's not what you see at night.";
+    else if (age < 13.6) m = `You can see ${seen} galaxies. The others are there, but their light hasn't arrived yet.`;
+    else if (age < 14.2) m = `This is about today. You can see ${seen} of ${gals.length} galaxies, and the night sky is mostly dark.`;
+    else m = `The future. The ring keeps growing, but dark energy pulls the farthest galaxies away faster than their light can catch up. We'll never see those.`;
     $("hzStatus").textContent = m;
     $("ageVal").textContent = forever ? "infinite" : fmt(age);
   }
@@ -467,6 +417,3 @@ function whenVisible(el, cb) {
   $("forever").onclick = () => { forever = !forever; $("forever").textContent = forever ? "Back to our universe" : "Try a universe that's infinitely old"; draw(); };
   draw();
 })();
-
-/* ---------- 5. Flip cards ---------- */
-document.querySelectorAll(".flip").forEach((f) => (f.onclick = () => f.classList.toggle("open")));

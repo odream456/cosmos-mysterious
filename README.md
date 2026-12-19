@@ -1,6 +1,6 @@
 # Why is the cosmos mysterious?
 
-An explorable website for the [Hack Club Explorables](https://explorables.hackclub.com) challenge.
+A small explorable website I made for the [Hack Club Explorables](https://explorables.hackclub.com) challenge.
 
 About 95% of the universe is stuff we've never seen directly. Instead of telling you that, this site lets you find it out yourself:
 
